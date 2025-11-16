@@ -8,10 +8,10 @@
 */
 /* global L, turf, Chart */
 
-// Données (depuis web/)
-const PATH_STATS = "../assets/data/arrondissements_stats.geojson";
-const PATH_STOPS = "../assets/data/rtm_stops.geojson";
-const PATH_BOUND = "../assets/data/Marseille.geojson";
+// Données (depuis la racine du projet)
+const PATH_STATS = "./assets/data/arrondissements_stats.geojson";
+const PATH_STOPS = "./assets/data/rtm_stops.geojson";
+const PATH_BOUND = "./assets/data/Marseille.geojson";
 
 // Palette sombre (0→100) Plus desservi → Moins desservi
 const MODE_KEYS = ['metro','tram','bus'];
