@@ -150,6 +150,9 @@ const kpiInd=document.getElementById('kpi-indice');
 const lgSource=document.getElementById('lg-source');
 const legendGradientEl=document.getElementById('lg-gradient');
 const sidebarEl=document.querySelector('.sidebar');
+const sidebarToggleBtn=document.getElementById('sidebar-toggle');
+const sidebarBackdrop=document.getElementById('sidebar-backdrop');
+const resizeHandle=document.getElementById('resize-handle');
 const logoButtons=document.querySelectorAll('.partner-logo-btn');
 const logoModal=document.getElementById('logo-modal');
 const logoModalImg=document.getElementById('logo-modal-img');
@@ -176,6 +179,82 @@ if(typeof Chart !== 'undefined'){
 }
 if(sidebarEl){
   requestAnimationFrame(()=> sidebarEl.classList.add('is-ready'));
+}
+
+const SIDEBAR_MIN_WIDTH = 320;
+const SIDEBAR_MAX_WIDTH = 600;
+const sidebarMediaQuery = typeof window !== 'undefined' && window.matchMedia
+  ? window.matchMedia('(max-width: 900px)')
+  : null;
+let resizeActive=false;
+let resizeRaf=null;
+function setSidebarOpen(open){
+  document.body.classList.toggle('sidebar-open', !!open);
+  if(sidebarToggleBtn){
+    const label = open ? 'Masquer le tableau de bord' : 'Afficher le tableau de bord';
+    sidebarToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    sidebarToggleBtn.setAttribute('aria-label', label);
+    sidebarToggleBtn.textContent = label;
+  }
+}
+if(sidebarToggleBtn){
+  sidebarToggleBtn.addEventListener('click', ()=>{
+    setSidebarOpen(!document.body.classList.contains('sidebar-open'));
+  });
+}
+if(sidebarBackdrop){
+  sidebarBackdrop.addEventListener('click', ()=> setSidebarOpen(false));
+}
+function scheduleMapResize(){
+  if(resizeRaf) return;
+  resizeRaf = requestAnimationFrame(()=>{
+    resizeRaf=null;
+    map.invalidateSize();
+  });
+}
+function applySidebarWidth(widthPx){
+  const clamped = clamp(widthPx, SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH);
+  document.documentElement.style.setProperty('--sidebar', `${clamped}px`);
+  scheduleMapResize();
+}
+function startResize(){
+  if(resizeActive || (sidebarMediaQuery && sidebarMediaQuery.matches)) return;
+  resizeActive=true;
+  document.body.classList.add('is-resizing');
+  document.addEventListener('mousemove', handleResizeMove);
+  document.addEventListener('mouseup', stopResize);
+}
+function handleResizeMove(evt){
+  if(!resizeActive || !sidebarEl) return;
+  evt.preventDefault();
+  const rect = sidebarEl.getBoundingClientRect();
+  const proposed = evt.clientX - rect.left;
+  applySidebarWidth(proposed);
+}
+function stopResize(){
+  if(!resizeActive) return;
+  resizeActive=false;
+  document.body.classList.remove('is-resizing');
+  document.removeEventListener('mousemove', handleResizeMove);
+  document.removeEventListener('mouseup', stopResize);
+}
+if(resizeHandle){
+  resizeHandle.addEventListener('mousedown', (evt)=>{
+    if(evt.button !== 0) return;
+    evt.preventDefault();
+    startResize();
+  });
+}
+if(sidebarMediaQuery){
+  const handleSidebarMedia = (mq)=> setSidebarOpen(!mq.matches);
+  handleSidebarMedia(sidebarMediaQuery);
+  if(typeof sidebarMediaQuery.addEventListener === 'function'){
+    sidebarMediaQuery.addEventListener('change', handleSidebarMedia);
+  } else if(typeof sidebarMediaQuery.addListener === 'function'){
+    sidebarMediaQuery.addListener(handleSidebarMedia);
+  }
+} else {
+  setSidebarOpen(true);
 }
 
 function applyLegendGradient(colors){

@@ -21,7 +21,11 @@
   <link rel="stylesheet" href="./web/style.css" />
 </head>
 <body>
-  <aside class="sidebar">
+  <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-expanded="true" aria-controls="sidebar">
+    Tableau de bord
+  </button>
+  <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+  <aside class="sidebar" id="sidebar">
     <h1 class="brand">RTM — Analyse par arrondissement</h1>
     <div class="partner-logos">
       <button type="button" class="partner-logo-btn" data-logo-src="./assets/image/logo.png" data-logo-alt="Logo du projet">
@@ -120,6 +124,7 @@
       Données: RTM (GTFS) + OSM. Fonctionne en local.
     </footer>
   </aside>
+  <div id="resize-handle" class="resize-handle" aria-hidden="true"></div>
 
   <main class="main">
     <div id="map"></div>
